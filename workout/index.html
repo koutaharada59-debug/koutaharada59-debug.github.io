@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="筋トレ記録">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>筋トレ記録ボード</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230a0a0a%22/><path d=%22M20 62 L40 42 L54 54 L80 28%22 stroke=%22white%22 stroke-width=%228%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -29,7 +34,7 @@
 
   /* nav */
   .nav { position: sticky; top: 16px; z-index: 30; display: flex; justify-content: center; height: 64px; }
-  .nav-inner { width: 100%; max-width: 1100px; margin: 0 16px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+  .nav-inner { width: 100%; max-width: 640px; margin: 0 16px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
     background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .02em; }
   .brand-mark { width: 32px; height: 32px; border-radius: 50%; background: var(--fg); display: grid; place-items: center; }
@@ -39,7 +44,7 @@
 
   /* hero */
   .hero { margin-top: -96px; padding: 112px 16px 28px; background: var(--fg); color: #fff; }
-  .hero-in { max-width: 1100px; margin: 0 auto; }
+  .hero-in { max-width: 640px; margin: 0 auto; }
   .hero h1 { font-size: 26px; font-weight: 700; margin: 8px 0 4px; letter-spacing: .02em; }
   .hero p { margin: 0; color: #b5b5b5; font-size: 14px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 22px; }
@@ -48,10 +53,9 @@
   .stat strong { display: block; font-size: 28px; margin-top: 4px; line-height: 1.1; }
   .stat strong span { font-size: 13px; color: #a3a3a3; font-weight: 500; margin-left: 2px; }
 
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
   .grid2 > * { min-width: 0; }
   .grid2 { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 24px; }
-  @media (min-width: 860px) { .grid2 { grid-template-columns: 420px minmax(0,1fr); align-items: start; } }
 
   .card { background: var(--card); border: 1px solid var(--frame); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; }
   .card h2 { font-size: 16px; font-weight: 700; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; }
@@ -88,10 +92,7 @@
   .bw-row .stepper { width: 190px; height: 46px; }
 
   /* exercise cards */
-  .hscroll { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin: 0 -16px; }
-  .hscroll::-webkit-scrollbar { display: none; }
-  .hscroll-row { display: flex; width: max-content; gap: 16px; padding: 16px 16px 8px; }
-  .hscroll-row > * { width: 290px; flex-shrink: 0; scroll-snap-align: start; }
+  .hscroll-row { display: flex; flex-direction: column; gap: 16px; padding: 16px 0 8px; }
   .ex { display: flex; flex-direction: column; gap: 14px; padding: 22px; cursor: pointer; transition: transform .15s; }
   .ex:hover { transform: translateY(-2px); }
   .ex.sel { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -142,6 +143,39 @@
   .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 50;
     background: var(--fg); color: #fff; padding: 12px 20px; border-radius: 99px; font-size: 14px; font-weight: 700; transition: .3s; max-width: 92vw; text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  button { user-select: none; -webkit-user-select: none; }
+  .collapse-btn { display: none; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 700; }
+  .qrow { display: flex; gap: 8px; margin-top: 8px; }
+  .qrow button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 8px 0; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .qrow button:active { background: var(--fg); color: #fff; }
+  /* 画面幅によらず1カラム（縦に積む）。PCでも横に広げない */
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .nav { top: calc(8px + env(safe-area-inset-top)); }
+  .nav-inner { margin: 0 10px; }
+  .hero { padding: calc(96px + env(safe-area-inset-top)) 16px 20px; }
+  .hero h1 { font-size: 22px; }
+  .hero p { font-size: 13px; }
+  .stats { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .stat { padding: 10px 10px; border-radius: 10px; }
+  .stat small { font-size: 10px; white-space: nowrap; }
+  .stat strong { font-size: 22px; }
+  .stat strong span { font-size: 10px; display: block; margin: 2px 0 0; }
+  .wrap { padding: 0 10px; }
+  .grid2 { margin-top: 14px; gap: 12px; }
+  .card { padding: 16px; }
+  .field { height: 50px; }
+  .stepper { height: 60px; }
+  .stepper button { width: 54px; font-size: 24px; }
+  .stepper input { font-size: 24px; }
+  .bw-row .stepper { height: 52px; }
+  .chip { padding: 9px 14px; font-size: 14px; }
+  #formCard .cta { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20; padding: 18px; font-size: 17px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .collapse-btn { display: inline-block; }
+  #refCard.collapsed #ref { display: none; }
+  .rec { padding: 14px 0; }
+  .rec button { width: 44px; height: 44px; margin: -6px -8px -6px 0; }
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .sec-title { margin-top: 32px; }
   footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 48px; }
 </style>
 </head>
@@ -186,6 +220,7 @@
       <label class="f" for="dInput">日付</label>
       <input class="field" id="dInput" type="date">
 
+      <div class="qrow" id="qrow" hidden><button data-q="same">前回と同じ</button><button data-q="w+">重量 +2.5</button><button data-q="r+">回数 +1</button></div>
       <div class="hint" id="hint">種目を選ぶと前回の記録が表示されます。</div>
       <button class="cta" id="btnSave">記録する</button>
     </section>
@@ -206,8 +241,8 @@
         <p class="note">体重と区分から、種目ごとの「このレベルならこの重量×回数」の目安を出します。</p>
       </div>
 
-      <div class="card" style="margin-top:16px" id="refCard">
-        <h2>参考値 <small>体重あたりの目安</small></h2>
+      <div class="card collapsed" style="margin-top:16px" id="refCard">
+        <h2>参考値 <small>体重あたりの目安</small><button class="collapse-btn" id="refToggle">開く</button></h2>
         <div id="ref"></div>
       </div>
     </section>
@@ -357,7 +392,7 @@
 
   function renderBoard() {
     const exs = exercises();
-    if (!exs.length) { $('board').innerHTML = '<div class="empty" style="width:min(92vw,560px)">まだ記録がありません。左のフォームから最初の記録を追加しましょう。</div>'; return; }
+    if (!exs.length) { $('board').innerHTML = '<div class="empty" >まだ記録がありません。左のフォームから最初の記録を追加しましょう。</div>'; return; }
     if (!selected || !exs.includes(selected)) selected = exs[0];
     const items = exs.map(ex => ({ ex, a: analyze(ex) })).sort((a, b) => b.a.last.d.localeCompare(a.a.last.d));
     $('board').innerHTML = items.map(({ ex, a }) => {
@@ -446,6 +481,7 @@
     const ex = norm($('exInput').value);
     const w = parseFloat($('wInput').value), r = parseInt($('rInput').value, 10);
     const h = $('hint');
+    $('qrow').hidden = !state.records.some(x => x.ex === ex);
     if (!ex) { h.innerHTML = '種目を選ぶと前回の記録が表示されます。'; return; }
     const a = state.records.some(x => x.ex === ex) ? analyze(ex) : null;
     let t = '';
@@ -482,6 +518,7 @@
     const e = e1rm(w, r);
     let msg = `記録しました：${ex} ${fmt(w)}kg × ${r}回`;
     if (before) { const diff = e - before.last.e; msg += diff > 0.05 ? `（前回比 ▲${fmt(r1(diff))}kg）` : diff < -0.05 ? `（前回比 ▼${fmt(r1(-diff))}kg）` : '（前回と同等）'; }
+    if (navigator.vibrate) navigator.vibrate(30);
     render(); toast(msg);
   }
 
@@ -495,19 +532,48 @@
       if (confirm('この記録を削除しますか？')) { state.records = state.records.filter(r => r.id !== t.dataset.del); save(); render(); }
       return;
     }
-    if (t.dataset.step) {
-      const k = t.dataset.step;
-      const bump = (id, delta, min, dec) => { const el = $(id); const v = parseFloat(el.value) || 0; el.value = Math.max(min, Math.round((v + delta) * 10) / 10).toString(); if (!dec) el.value = Math.round(el.value); };
-      if (k === 'w+') bump('wInput', 2.5, 0, true); if (k === 'w-') bump('wInput', -2.5, 0, true);
-      if (k === 'r+') bump('rInput', 1, 0, false); if (k === 'r-') bump('rInput', -1, 0, false);
-      if (k === 'bw+' || k === 'bw-') { bump('bwInput', k === 'bw+' ? 0.5 : -0.5, 20, true); setBw(); return; }
-      updateHint();
-    }
+    if (t.dataset.step) { if (e.detail === 0) stepBy(t.dataset.step); return; }  // タップはpointerdownで処理済み（キーボード操作のみここ）
+    if (t.dataset.q) return quick(t.dataset.q);
+    if (t.id === 'refToggle') { const c = $('refCard').classList.toggle('collapsed'); t.textContent = c ? '開く' : '閉じる'; return; }
   });
+  function bump(id, delta, min, dec) {
+    const el = $(id); const v = parseFloat(el.value) || 0;
+    const n = Math.max(min, Math.round((v + delta) * 10) / 10);
+    el.value = dec ? n : Math.round(n);
+  }
+  function stepBy(k) {
+    if (k === 'w+') bump('wInput', 2.5, 0, true); else if (k === 'w-') bump('wInput', -2.5, 0, true);
+    else if (k === 'r+') bump('rInput', 1, 0, false); else if (k === 'r-') bump('rInput', -1, 0, false);
+    else if (k === 'bw+' || k === 'bw-') { bump('bwInput', k === 'bw+' ? 0.5 : -0.5, 20, true); setBw(); return; }
+    updateHint();
+  }
+  // 長押しで連続変更
+  let holdT = null, holdI = null;
+  const stopHold = () => { clearTimeout(holdT); clearInterval(holdI); };
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('[data-step]'); if (!b) return;
+    e.preventDefault(); stepBy(b.dataset.step);
+    stopHold(); holdT = setTimeout(() => { holdI = setInterval(() => stepBy(b.dataset.step), 90); }, 450);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(ev => document.addEventListener(ev, stopHold, true));
+
+  // 同じ重量・回数でもう1セット、など
+  function quick(k) {
+    const ex = norm($('exInput').value);
+    if (k === 'same') {
+      if (!state.records.some(x => x.ex === ex)) return;
+      const a = analyze(ex); $('wInput').value = a.last.w; $('rInput').value = a.last.r;
+    } else {
+      if (!$('wInput').value && !$('rInput').value && state.records.some(x => x.ex === ex)) { const a = analyze(ex); $('wInput').value = a.last.w; $('rInput').value = a.last.r; }
+      stepBy(k);
+    }
+    updateHint();
+  }
   function setBw() { const v = parseFloat($('bwInput').value); if (v >= 20 && v <= 300) { state.profile.bw = v; save(); renderRef(); } }
   $('bwInput').addEventListener('change', setBw);
   $('exInput').addEventListener('input', () => { renderChips(); updateHint(); });
   $('exInput').addEventListener('change', () => pickExercise(norm($('exInput').value)));
+  document.querySelectorAll('.stepper input').forEach(el => el.addEventListener('focus', () => setTimeout(() => el.select(), 0)));
   $('wInput').addEventListener('input', updateHint);
   $('rInput').addEventListener('input', updateHint);
   $('btnSave').addEventListener('click', addRecord);
