@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>筋トレ記録ボード</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230a0a0a%22/><path d=%22M20 62 L40 42 L54 54 L80 28%22 stroke=%22white%22 stroke-width=%228%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f4f4; --card: #fff; --fg: #0a0a0a; --sub: #4b4b4b; --muted: #8a8a8a;
+    --line: #e2e2e2; --frame: #0a0a0a; --track: #e6e6e6; --chip: #f0f0f0;
+    --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: var(--bg); color: var(--fg); padding-bottom: 80px;
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* nav */
+  .nav { position: sticky; top: 16px; z-index: 30; display: flex; justify-content: center; height: 64px; }
+  .nav-inner { width: 100%; max-width: 1100px; margin: 0 16px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .02em; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 50%; background: var(--fg); display: grid; place-items: center; }
+  .nav-tools { display: flex; gap: 8px; }
+  .ghost { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--sub); }
+  .ghost:hover { border-color: var(--fg); color: var(--fg); }
+
+  /* hero */
+  .hero { margin-top: -96px; padding: 112px 16px 28px; background: var(--fg); color: #fff; }
+  .hero-in { max-width: 1100px; margin: 0 auto; }
+  .hero h1 { font-size: 26px; font-weight: 700; margin: 8px 0 4px; letter-spacing: .02em; }
+  .hero p { margin: 0; color: #b5b5b5; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 22px; }
+  .stat { border: 1px solid #3a3a3a; border-radius: 12px; padding: 14px 16px; }
+  .stat small { display: block; font-size: 12px; color: #a3a3a3; font-weight: 500; }
+  .stat strong { display: block; font-size: 28px; margin-top: 4px; line-height: 1.1; }
+  .stat strong span { font-size: 13px; color: #a3a3a3; font-weight: 500; margin-left: 2px; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .grid2 > * { min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 24px; }
+  @media (min-width: 860px) { .grid2 { grid-template-columns: 420px minmax(0,1fr); align-items: start; } }
+
+  .card { background: var(--card); border: 1px solid var(--frame); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; }
+  .card h2 { font-size: 16px; font-weight: 700; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; }
+  .card h2 small { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .sec-title { font-size: 20px; font-weight: 700; margin: 40px 0 0; display: flex; align-items: baseline; gap: 8px; }
+  .sec-title small { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+  /* form */
+  label.f { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin: 14px 0 6px; }
+  .field { width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; background: #fff; font-size: 16px; }
+  .field:focus { outline: 2px solid var(--fg); outline-offset: -1px; border-color: var(--fg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { border: 1px solid var(--line); background: var(--chip); border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+  .chip.on, .chip:hover { background: var(--fg); color: #fff; border-color: var(--fg); }
+  .row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+  .row2 > div { min-width: 0; }
+  .stepper { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; height: 52px; }
+  .stepper button { width: 44px; border: 0; background: var(--chip); font-size: 20px; font-weight: 700; }
+  .stepper button:active { background: #dcdcdc; }
+  .stepper input { flex: 1; min-width: 0; width: 0; border: 0; text-align: center; font-size: 20px; font-weight: 700; }
+  .stepper input:focus { outline: none; background: #fafafa; }
+  .unit { font-size: 11px; color: var(--muted); font-weight: 500; text-align: center; margin-top: 4px; }
+  .hint { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--chip); font-size: 13px; color: var(--sub); line-height: 1.7; min-height: 48px; }
+  .hint b { color: var(--fg); }
+  .cta { display: block; width: 100%; margin-top: 16px; border: 0; border-radius: 99px; padding: 15px; font-size: 16px; font-weight: 700; background: var(--fg); color: #fff; transition: transform .12s, opacity .2s; }
+  .cta:hover { opacity: .85; }
+  .cta:active { transform: scale(.98); }
+
+  /* profile */
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 6px 16px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .seg button.on { background: var(--fg); color: #fff; }
+  .bw-row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+  .bw-row .stepper { width: 190px; height: 46px; }
+
+  /* exercise cards */
+  .hscroll { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin: 0 -16px; }
+  .hscroll::-webkit-scrollbar { display: none; }
+  .hscroll-row { display: flex; width: max-content; gap: 16px; padding: 16px 16px 8px; }
+  .hscroll-row > * { width: 290px; flex-shrink: 0; scroll-snap-align: start; }
+  .ex { display: flex; flex-direction: column; gap: 14px; padding: 22px; cursor: pointer; transition: transform .15s; }
+  .ex:hover { transform: translateY(-2px); }
+  .ex.sel { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ex-name { font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .badge { display: inline-flex; align-items: center; gap: 3px; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: var(--sub); }
+  .badge.up { background: var(--fg); color: #fff; border-color: var(--fg); }
+  .badge.down { background: #fff; color: var(--fg); border: 1px dashed var(--fg); }
+  .big { font-size: 34px; font-weight: 700; line-height: 1; }
+  .big span { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+  .delta { font-size: 13px; font-weight: 700; color: var(--sub); margin-top: 6px; }
+  .spark { width: 100%; height: 54px; display: block; }
+  .kv { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--sub); border-top: 1px solid var(--line); padding-top: 12px; }
+  .kv div { display: flex; justify-content: space-between; gap: 8px; }
+  .kv b { color: var(--fg); font-weight: 700; text-align: right; }
+  .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 40px 16px; border: 1px dashed #bdbdbd; border-radius: 12px; margin-top: 16px; background: #fff; }
+
+  /* reference */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .ladder { position: relative; height: 14px; border-radius: 99px; background: var(--track); margin: 40px 0 62px; }
+  .ladder .fillbar { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--fg); transition: width .8s cubic-bezier(.22,1,.36,1); }
+  .tick { position: absolute; top: -6px; width: 2px; height: 26px; background: #9a9a9a; }
+  .tick span { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .you { position: absolute; top: -34px; transform: translateX(-50%); font-size: 11px; font-weight: 700; background: var(--fg); color: #fff; border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  .you::after { content: ""; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--fg); border-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: right; padding: 10px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 11px; color: var(--muted); font-weight: 700; }
+  tr.me td { background: #f4f4f4; font-weight: 700; }
+  .tbl-scroll { overflow-x: auto; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+  .sub-h { font-size: 13px; font-weight: 700; margin: 22px 0 6px; }
+  .lead { font-size: 14px; color: var(--sub); line-height: 1.8; margin: 4px 0 0; }
+  .lead b { color: var(--fg); }
+
+  /* history */
+  .hist-head { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  select.field { width: auto; height: 38px; font-size: 14px; padding: 0 10px; }
+  .day { font-size: 12px; font-weight: 700; color: var(--muted); margin: 18px 0 6px; }
+  .rec { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .rec .n { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rec .w { font-weight: 700; }
+  .rec .e { color: var(--muted); font-size: 12px; width: 76px; text-align: right; }
+  .rec button { border: 0; background: none; color: var(--muted); font-size: 18px; width: 32px; height: 32px; border-radius: 50%; }
+  .rec button:hover { background: var(--chip); color: var(--fg); }
+
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 50;
+    background: var(--fg); color: #fff; padding: 12px 20px; border-radius: 99px; font-size: 14px; font-weight: 700; transition: .3s; max-width: 92vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 48px; }
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/></svg></span>筋トレ記録</div>
+  <div class="nav-tools">
+    <button class="ghost" id="btnExport">書き出し</button>
+    <button class="ghost" id="btnImport">読み込み</button>
+    <input type="file" id="fileImport" accept="application/json" hidden>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="hero-in">
+  <h1>前回の自分を超える。</h1>
+  <p>種目・重量・回数を記録して、推定1RMで成長を見える化します。</p>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="grid2">
+    <section class="card" id="formCard">
+      <h2>記録する <small id="todayLabel"></small></h2>
+      <label class="f" for="exInput" style="margin-top:0">種目</label>
+      <input class="field" id="exInput" list="exList" placeholder="例：ベンチプレス" autocomplete="off">
+      <datalist id="exList"></datalist>
+      <div class="chips" id="exChips"></div>
+
+      <div class="row2">
+        <div>
+          <label class="f">重量</label>
+          <div class="stepper"><button data-step="w-" aria-label="重量を減らす">−</button><input id="wInput" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0"><button data-step="w+" aria-label="重量を増やす">+</button></div>
+          <div class="unit">kg（±2.5）</div>
+        </div>
+        <div>
+          <label class="f">回数</label>
+          <div class="stepper"><button data-step="r-" aria-label="回数を減らす">−</button><input id="rInput" type="number" inputmode="numeric" step="1" min="1" placeholder="0"><button data-step="r+" aria-label="回数を増やす">+</button></div>
+          <div class="unit">回</div>
+        </div>
+      </div>
+      <label class="f" for="dInput">日付</label>
+      <input class="field" id="dInput" type="date">
+
+      <div class="hint" id="hint">種目を選ぶと前回の記録が表示されます。</div>
+      <button class="cta" id="btnSave">記録する</button>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>あなたのデータ <small>参考値の計算に使います</small></h2>
+        <div class="bw-row">
+          <div>
+            <label class="f" style="margin-top:0">体重</label>
+            <div class="stepper"><button data-step="bw-" aria-label="体重を減らす">−</button><input id="bwInput" type="number" inputmode="decimal" step="0.1" min="20"><button data-step="bw+" aria-label="体重を増やす">+</button></div>
+          </div>
+          <div>
+            <label class="f" style="margin-top:0">区分</label>
+            <div class="seg" id="sexSeg"><button data-sex="m">男性</button><button data-sex="f">女性</button></div>
+          </div>
+        </div>
+        <p class="note">体重と区分から、種目ごとの「このレベルならこの重量×回数」の目安を出します。</p>
+      </div>
+
+      <div class="card" style="margin-top:16px" id="refCard">
+        <h2>参考値 <small>体重あたりの目安</small></h2>
+        <div id="ref"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sec-title">成長ボード<small>最新セッション vs 前回セッション</small></div>
+  <div class="hscroll"><div class="hscroll-row" id="board"></div></div>
+
+  <div class="sec-title">履歴</div>
+  <div class="card" style="margin-top:16px">
+    <div class="hist-head"><span class="note" style="margin:0" id="histCount"></span><select class="field" id="histFilter"></select></div>
+    <div id="history"></div>
+  </div>
+
+  <footer>記録はこの端末のブラウザ内にだけ保存されます。「書き出し」でバックアップできます。</footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'ironlog.v1';
+  const LEVELS = ['初級', '中級', '上級', 'エリート'];
+  // 体重に対する1RMの比率の目安（初級/中級/上級/エリート）。一般的な筋力水準表を参考にした概算値。
+  const LIFTS = [
+    { key: 'bench',  name: 'ベンチプレス',     kw: ['ベンチ', 'bench'],                       m: [0.75, 1.25, 1.75, 2.0],  f: [0.5, 0.75, 1.0, 1.5] },
+    { key: 'squat',  name: 'スクワット',       kw: ['スクワット', 'squat'],                    m: [1.0, 1.5, 2.25, 2.75],   f: [0.75, 1.25, 1.75, 2.25] },
+    { key: 'dead',   name: 'デッドリフト',     kw: ['デッド', 'dead'],                         m: [1.25, 1.75, 2.5, 3.0],   f: [1.0, 1.5, 2.0, 2.5] },
+    { key: 'ohp',    name: 'ショルダープレス', kw: ['ショルダー', 'オーバーヘッド', 'ミリタリー', 'ohp', 'overhead'], m: [0.5, 0.75, 1.0, 1.25], f: [0.35, 0.5, 0.75, 1.0] },
+    { key: 'row',    name: 'ベントオーバーロウ', kw: ['ロウ', 'ロー', 'row'],                  m: [0.65, 1.0, 1.4, 1.75],   f: [0.4, 0.65, 0.95, 1.25] },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const fmt = (x) => (Math.round(x * 10) / 10).toString();
+  const sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '±') + fmt(Math.abs(x));
+
+  let state = load();
+  let selected = null;      // 成長ボードで選択中の種目
+  let refKey = null;        // 参考値で選択中の種目キー
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.records)) return { records: s.records, profile: Object.assign({ bw: 70, sex: 'm' }, s.profile) };
+    } catch (e) {}
+    return { records: [], profile: { bw: 70, sex: 'm' } };
+  }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+  // ---------- 計算 ----------
+  // Epley式で推定1RM。1回なら実測値。
+  const e1rm = (w, r) => (r <= 1 ? w : w * (1 + r / 30));
+  const weightAt = (e, n) => (n <= 1 ? e : e / (1 + n / 30));
+  const plate = (x) => Math.round(x / 2.5) * 2.5;
+
+  const norm = (s) => s.trim().replace(/\s+/g, ' ');
+  function liftOf(name) {
+    const n = name.toLowerCase();
+    if (/ダンベル|dumbbell|\bdb\b/.test(n)) return null;
+    return LIFTS.find(l => l.kw.some(k => n.includes(k))) || null;
+  }
+  function exercises() {
+    const names = [];
+    for (const r of state.records) if (!names.includes(r.ex)) names.push(r.ex);
+    return names;
+  }
+  // 日付ごとの最高セット（推定1RM最大）
+  function sessions(ex) {
+    const by = {};
+    for (const r of state.records) {
+      if (r.ex !== ex) continue;
+      const e = e1rm(r.w, r.r);
+      const cur = by[r.d];
+      if (!cur || e > cur.e || (e === cur.e && r.r > cur.r)) by[r.d] = { d: r.d, w: r.w, r: r.r, e };
+      by[r.d].vol = (by[r.d].vol || 0) + r.w * r.r;
+    }
+    return Object.values(by).sort((a, b) => a.d.localeCompare(b.d));
+  }
+  function analyze(ex) {
+    const ss = sessions(ex);
+    const last = ss[ss.length - 1];
+    const prev = ss.length > 1 ? ss[ss.length - 2] : null;
+    const first = ss[0];
+    const max = Math.max(...ss.map(s => s.e));
+    let status = 'new', diff = 0, pct = 0;
+    if (prev) {
+      diff = last.e - prev.e; pct = prev.e ? diff / prev.e * 100 : 0;
+      status = diff > 0.05 ? 'up' : diff < -0.05 ? 'down' : 'same';
+    }
+    return { ss, last, prev, first, max, status, diff, pct, pr: ss.length > 1 && last.e >= max - 0.001 };
+  }
+  const refRatios = (lift) => (state.profile.sex === 'f' ? lift.f : lift.m);
+
+  // ---------- 描画 ----------
+  function render() {
+    renderStats(); renderChips(); renderBoard(); renderRef(); renderHistory(); updateHint();
+    $('bwInput').value = state.profile.bw;
+    document.querySelectorAll('#sexSeg button').forEach(b => b.classList.toggle('on', b.dataset.sex === state.profile.sex));
+  }
+
+  function renderStats() {
+    const exs = exercises();
+    const as = exs.map(analyze);
+    const ups = as.filter(a => a.status === 'up').length;
+    const days = new Set(state.records.map(r => r.d)).size;
+    const month = today().slice(0, 7);
+    const mDays = new Set(state.records.filter(r => r.d.startsWith(month)).map(r => r.d)).size;
+    $('stats').innerHTML =
+      stat('トレーニング日数', days, '日') + stat('今月', mDays, '日') +
+      stat('種目', exs.length, '種目') + stat('前回超え', ups, '/ ' + as.filter(a => a.prev).length);
+  }
+  const stat = (l, v, u) => `<div class="stat"><small>${l}</small><strong class="num">${v}<span>${u}</span></strong></div>`;
+
+  function renderChips() {
+    const names = [...new Set([...exercises(), ...LIFTS.map(l => l.name)])];
+    $('exList').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+    const cur = norm($('exInput').value);
+    $('exChips').innerHTML = names.map(n => `<button class="chip${n === cur ? ' on' : ''}" data-ex="${esc(n)}">${esc(n)}</button>`).join('');
+  }
+
+  function spark(vals) {
+    const W = 260, H = 54, p = 6;
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}"><line x1="${p}" y1="${H / 2}" x2="${W - p}" y2="${H / 2}" stroke="#d4d4d4" stroke-dasharray="3 4"/><circle cx="${W - p}" cy="${H / 2}" r="4.5" fill="#0a0a0a"/></svg>`;
+  }
+    function sparkFull(vals) {
+    const W = 260, H = 54, p = 6;
+    if (vals.length < 2) return spark(vals);
+    const mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+    const pts = vals.map((v, i) => [p + i * (W - 2 * p) / (vals.length - 1), H - p - (v - mn) / rg * (H - 2 * p)]);
+    const l = pts[pts.length - 1];
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}"><polyline points="${pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.slice(0, -1).map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.5" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/>`).join('')}<circle cx="${l[0].toFixed(1)}" cy="${l[1].toFixed(1)}" r="4.5" fill="#0a0a0a"/></svg>`;
+  }
+
+  function badge(a) {
+    const pr = a.pr ? '<span class="badge up">PR</span>' : '';
+    const b = { up: '<span class="badge up">▲ UP</span>', down: '<span class="badge down">▼ DOWN</span>', same: '<span class="badge">＝ 維持</span>', new: '<span class="badge">初回</span>' }[a.status];
+    return `<div style="display:flex;gap:6px">${pr}${b}</div>`;
+  }
+
+  function nextGoal(a) {
+    // 前回超えの目安：同じ回数で+2.5kg、または同じ重量で+1回
+    const { w, r } = a.last;
+    return `${fmt(w + 2.5)}kg × ${r}回 または ${fmt(w)}kg × ${r + 1}回`;
+  }
+
+  function renderBoard() {
+    const exs = exercises();
+    if (!exs.length) { $('board').innerHTML = '<div class="empty" style="width:min(92vw,560px)">まだ記録がありません。左のフォームから最初の記録を追加しましょう。</div>'; return; }
+    if (!selected || !exs.includes(selected)) selected = exs[0];
+    const items = exs.map(ex => ({ ex, a: analyze(ex) })).sort((a, b) => b.a.last.d.localeCompare(a.a.last.d));
+    $('board').innerHTML = items.map(({ ex, a }) => {
+      const d = a.status === 'new' ? '次回、前回との比較が出ます' :
+        `前回比 ${sgn(r1(a.diff))}kg（${sgn(r1(a.pct))}%）`;
+      const total = a.ss.length > 1 ? `${sgn(r1(a.last.e - a.first.e))}kg` : '—';
+      return `<div class="card ex${ex === selected ? ' sel' : ''}" data-card="${esc(ex)}">
+        <div class="ex-top"><div class="ex-name">${esc(ex)}</div>${badge(a)}</div>
+        <div><div class="big num">${fmt(a.last.e)}<span>kg 推定1RM</span></div><div class="delta num">${d}</div></div>
+        ${sparkFull(a.ss.slice(-10).map(s => s.e))}
+        <div class="kv num">
+          <div>前回<b>${a.prev ? `${fmt(a.prev.w)}kg × ${a.prev.r}回` : '—'}</b></div>
+          <div>今回<b>${fmt(a.last.w)}kg × ${a.last.r}回</b></div>
+          <div>最高推定1RM<b>${fmt(a.max)}kg</b></div>
+          <div>初回からの伸び<b>${total}</b></div>
+          <div>次の目標<b style="font-size:12px">${nextGoal(a)}</b></div>
+        </div></div>`;
+    }).join('');
+  }
+
+  function renderRef() {
+    const bw = Number(state.profile.bw) || 0;
+    const owned = exercises().map(ex => ({ ex, lift: liftOf(ex) })).filter(x => x.lift);
+    if (!refKey) refKey = (owned[0] && owned[0].lift.key) || 'bench';
+    const lift = LIFTS.find(l => l.key === refKey);
+    const ratios = refRatios(lift);
+    const targets = ratios.map(x => x * bw);
+    const mine = owned.filter(x => x.lift.key === lift.key).map(x => ({ ex: x.ex, e: analyze(x.ex).last.e }))
+      .sort((a, b) => b.e - a.e)[0];
+    const tabs = LIFTS.map(l => `<button class="chip${l.key === refKey ? ' on' : ''}" data-ref="${l.key}">${l.name}</button>`).join('');
+
+    // ラダー
+    const maxV = targets[3] * 1.15;
+    const pos = (v) => Math.min(100, v / maxV * 100);
+    const ticks = targets.map((t, i) => `<div class="tick" style="left:${pos(t)}%"><span>${LEVELS[i]}<br>${fmt(plate(t))}kg</span></div>`).join('');
+    const you = mine ? `<div class="you num" style="left:${pos(mine.e)}%">${fmt(mine.e)}kg</div>` : '';
+    const lvIdx = mine ? targets.filter(t => mine.e >= t).length : 0;
+
+    const rows = targets.map((t, i) => `<tr class="${mine && lvIdx - 1 === i ? 'me' : ''}"><td>${LEVELS[i]}</td><td>${fmt(plate(t))}kg × 1</td>` +
+      [3, 5, 8, 10].map(n => `<td>${fmt(plate(weightAt(t, n)))}kg</td>`).join('') + '</tr>').join('');
+
+    const msg = mine
+      ? `${esc(mine.ex)} の推定1RMは <b>${fmt(mine.e)}kg</b>（体重比 <b>${(mine.e / bw).toFixed(2)}倍</b>）。` +
+        (lvIdx === 0 ? `「初級」まであと <b>${fmt(plate(targets[0]) - mine.e > 0 ? r1(targets[0] - mine.e) : 0)}kg</b>。` :
+         lvIdx >= 4 ? 'エリート水準に到達しています。' : `<b>${LEVELS[lvIdx - 1]}</b>水準。次の「${LEVELS[lvIdx]}」まであと <b>${fmt(r1(targets[lvIdx] - mine.e))}kg</b>。`)
+      : `この種目の記録はまだありません。体重 <b>${fmt(bw)}kg</b> なら、<b>中級</b>の目安は <b>${fmt(plate(targets[1]))}kg × 1回</b>（≒ ${fmt(plate(weightAt(targets[1], 5)))}kg × 5回）です。`;
+
+    $('ref').innerHTML = `<div class="tabs">${tabs}</div>
+      <p class="lead">体重 <b>${fmt(bw)}kg</b>（${state.profile.sex === 'f' ? '女性' : '男性'}）の場合：${msg}</p>
+      <div class="ladder"><div class="fillbar" style="width:${mine ? pos(mine.e) : 0}%"></div>${ticks}${you}</div>
+      <div class="tbl-scroll"><table class="num"><thead><tr><th>レベル</th><th>1回</th><th>3回</th><th>5回</th><th>8回</th><th>10回</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="note">表は「そのレベルの1RMから換算した、各回数で上げられる重量」です（2.5kg刻みに丸め）。体重比の水準は一般的な筋力水準表を参考にした概算で、個人差があります。</p>
+      ${personalTable()}`;
+  }
+
+  // 自分の実力から回数別重量（全種目共通）
+  function personalTable() {
+    if (!selected || !exercises().includes(selected)) return '';
+    const a = analyze(selected);
+    const ns = [1, 3, 5, 8, 10, 12];
+    return `<div class="sub-h">いまの実力：${esc(selected)}</div>
+      <div class="tbl-scroll"><table class="num"><thead><tr><th></th>${ns.map(n => `<th>${n}回</th>`).join('')}</tr></thead>
+      <tbody><tr><td>目安重量</td>${ns.map(n => `<td>${fmt(plate(weightAt(a.last.e, n)))}kg</td>`).join('')}</tr></tbody></table></div>
+      <p class="note">成長ボードで選んだ種目の推定1RM（${fmt(a.last.e)}kg）からの換算です。回数が多い（10回超）セットほど誤差が大きくなります。</p>`;
+  }
+
+  function renderHistory() {
+    const exs = exercises();
+    const f = $('histFilter');
+    const cur = f.value || '';
+    f.innerHTML = '<option value="">すべての種目</option>' + exs.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join('');
+    f.value = exs.includes(cur) ? cur : '';
+    const list = state.records.filter(r => !f.value || r.ex === f.value).slice()
+      .sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t);
+    $('histCount').textContent = `${list.length}件${list.length > 60 ? '（直近60件を表示）' : ''}`;
+    if (!list.length) { $('history').innerHTML = '<div class="empty" style="margin-top:12px">記録はありません。</div>'; return; }
+    let html = '', day = '';
+    for (const r of list.slice(0, 60)) {
+      if (r.d !== day) { day = r.d; html += `<div class="day">${esc(r.d.replace(/-/g, '/'))}</div>`; }
+      html += `<div class="rec num"><span class="n">${esc(r.ex)}</span><span class="w">${fmt(r.w)}kg × ${r.r}</span><span class="e">1RM ${fmt(e1rm(r.w, r.r))}</span><button data-del="${r.id}" aria-label="削除">×</button></div>`;
+    }
+    $('history').innerHTML = html;
+  }
+
+  function updateHint() {
+    const ex = norm($('exInput').value);
+    const w = parseFloat($('wInput').value), r = parseInt($('rInput').value, 10);
+    const h = $('hint');
+    if (!ex) { h.innerHTML = '種目を選ぶと前回の記録が表示されます。'; return; }
+    const a = state.records.some(x => x.ex === ex) ? analyze(ex) : null;
+    let t = '';
+    if (!a) t = `<b>${esc(ex)}</b> は初めての種目です。`;
+    else t = `前回（${esc(a.last.d.replace(/-/g, '/'))}）：<b>${fmt(a.last.w)}kg × ${a.last.r}回</b>（推定1RM ${fmt(a.last.e)}kg）`;
+    if (w > 0 && r > 0) {
+      const e = e1rm(w, r);
+      t += `<br>今回の推定1RM：<b>${fmt(e)}kg</b>`;
+      if (a) { const d = e - a.last.e; t += d > 0.05 ? ` → <b>▲ ${sgn(r1(d))}kg 前回超え</b>` : d < -0.05 ? ` → ▼ ${sgn(r1(d))}kg` : ' → ＝ 前回と同等'; }
+    } else if (a) t += `<br>次の目標：<b>${nextGoal(a)}</b>`;
+    h.innerHTML = t;
+  }
+
+  // ---------- 操作 ----------
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+  function pickExercise(name) {
+    $('exInput').value = name;
+    const rs = state.records.filter(r => r.ex === name);
+    if (rs.length && !$('wInput').value && !$('rInput').value) {
+      const a = analyze(name); $('wInput').value = a.last.w; $('rInput').value = a.last.r;
+    }
+    renderChips(); updateHint();
+  }
+
+  function addRecord() {
+    const ex = norm($('exInput').value), w = parseFloat($('wInput').value), r = parseInt($('rInput').value, 10), d = $('dInput').value || today();
+    if (!ex) return toast('種目を入力してください');
+    if (!(w >= 0) || isNaN(w)) return toast('重量を入力してください');
+    if (!(r >= 1)) return toast('回数を入力してください');
+    const before = state.records.some(x => x.ex === ex) ? analyze(ex) : null;
+    state.records.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ex, w, r, d, t: Date.now() });
+    save(); selected = ex;
+    const e = e1rm(w, r);
+    let msg = `記録しました：${ex} ${fmt(w)}kg × ${r}回`;
+    if (before) { const diff = e - before.last.e; msg += diff > 0.05 ? `（前回比 ▲${fmt(r1(diff))}kg）` : diff < -0.05 ? `（前回比 ▼${fmt(r1(-diff))}kg）` : '（前回と同等）'; }
+    render(); toast(msg);
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button, [data-card]'); if (!t) return;
+    if (t.dataset.ex) return pickExercise(t.dataset.ex);
+    if (t.dataset.card) { selected = t.dataset.card; const l = liftOf(selected); if (l) refKey = l.key; renderBoard(); renderRef(); return; }
+    if (t.dataset.ref) { refKey = t.dataset.ref; return renderRef(); }
+    if (t.dataset.sex) { state.profile.sex = t.dataset.sex; save(); return render(); }
+    if (t.dataset.del) {
+      if (confirm('この記録を削除しますか？')) { state.records = state.records.filter(r => r.id !== t.dataset.del); save(); render(); }
+      return;
+    }
+    if (t.dataset.step) {
+      const k = t.dataset.step;
+      const bump = (id, delta, min, dec) => { const el = $(id); const v = parseFloat(el.value) || 0; el.value = Math.max(min, Math.round((v + delta) * 10) / 10).toString(); if (!dec) el.value = Math.round(el.value); };
+      if (k === 'w+') bump('wInput', 2.5, 0, true); if (k === 'w-') bump('wInput', -2.5, 0, true);
+      if (k === 'r+') bump('rInput', 1, 0, false); if (k === 'r-') bump('rInput', -1, 0, false);
+      if (k === 'bw+' || k === 'bw-') { bump('bwInput', k === 'bw+' ? 0.5 : -0.5, 20, true); setBw(); return; }
+      updateHint();
+    }
+  });
+  function setBw() { const v = parseFloat($('bwInput').value); if (v >= 20 && v <= 300) { state.profile.bw = v; save(); renderRef(); } }
+  $('bwInput').addEventListener('change', setBw);
+  $('exInput').addEventListener('input', () => { renderChips(); updateHint(); });
+  $('exInput').addEventListener('change', () => pickExercise(norm($('exInput').value)));
+  $('wInput').addEventListener('input', updateHint);
+  $('rInput').addEventListener('input', updateHint);
+  $('btnSave').addEventListener('click', addRecord);
+  $('histFilter').addEventListener('change', renderHistory);
+
+  $('btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `workout-log-${today()}.json`; a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('btnImport').addEventListener('click', () => $('fileImport').click());
+  $('fileImport').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(txt => {
+      const s = JSON.parse(txt);
+      if (!s || !Array.isArray(s.records)) throw 0;
+      const recs = s.records.filter(r => r && r.ex && r.w >= 0 && r.r >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(r.d))
+        .map(r => ({ id: String(r.id || Math.random().toString(36).slice(2)), ex: String(r.ex), w: +r.w, r: +r.r, d: r.d, t: +r.t || 0 }));
+      if (!confirm(`${recs.length}件を読み込み、現在の記録を置き換えます。よろしいですか？`)) return;
+      state = { records: recs, profile: Object.assign({ bw: 70, sex: 'm' }, s.profile) }; save(); render(); toast('読み込みました');
+    }).catch(() => toast('読み込めないファイルです')).finally(() => { e.target.value = ''; });
+  });
+
+  $('dInput').value = today();
+  $('todayLabel').textContent = today().replace(/-/g, '/');
+  render();
+})();
+</script>
+</body>
+</html>
